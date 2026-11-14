@@ -21,7 +21,7 @@ Which makeup products receive the most negative customer feedback, and what prod
 
 ## Data Source
 
-- Dataset: Luxxify Makeup Dataset
+- Dataset: Luxxify Ulta Makeup Dataset
 - Source: Kaggle
 - URL: (https://www.kaggle.com/datasets/zarasarkar/makeup-insights-customer-reviews)
 - Files used:

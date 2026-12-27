@@ -1,65 +1,93 @@
-"""KedaiBuku.my dashboard. Run from the project root: streamlit run dashboard/app.py"""
-import sys
 
-import pandas as pd
 import streamlit as st
+import pandas as pd
+import plotly.express as px
+import os
 
-sys.path.append("src")
-from db import get_engine  # noqa: E402
+from dotenv import load_dotenv
+from sqlalchemy import create_engine, text
 
-st.set_page_config(page_title="KedaiBuku.my", layout="wide")
+# Load environment variables
+load_dotenv()
 
+# Page configuration
+st.set_page_config(
+    page_title="Ulta Beauty Review Analytics",
+    page_icon="💄",
+    layout="wide"
+)
 
-@st.cache_data(ttl=600)
-def query(sql):
-    return pd.read_sql(sql, get_engine())
+# Dashboard title
+st.title("💄 Ulta Beauty Review Analytics")
+st.subheader("Customer Feedback & Product Complaint Analysis")
 
+st.markdown("""
+This dashboard helps Product Merchandising Managers,
+Quality Assurance Teams and Customer Experience Strategists
+understand negative customer feedback and recurring product concerns.
+""")
 
+st.divider()
+
+# PostgreSQL connection
 @st.cache_resource
-def load_model():
-    from sentence_transformers import SentenceTransformer
-    from embed_reviews import MODEL
-    return SentenceTransformer(MODEL)
+def get_database_connection():
+    user = os.getenv("PG_USER")
+    password = os.getenv("PG_PASSWORD")
+    host = os.getenv("PG_HOST", "localhost")
+    port = os.getenv("PG_PORT", "5432")
+    database = os.getenv("PG_DB")
 
+    connection_url = (
+        f"postgresql+psycopg2://{user}:{password}"
+        f"@{host}:{port}/{database}"
+    )
 
-categories = query("SELECT DISTINCT category FROM gold.dim_book ORDER BY 1")["category"].tolist()
-chosen = st.sidebar.multiselect("Category", categories, default=categories)
-if not chosen:
-    st.warning("Pick at least one category.")
-    st.stop()
-in_list = ", ".join("'" + c.replace("'", "''") + "'" for c in chosen)
+    return create_engine(connection_url)
 
-sales = query(f"""
-    SELECT d.month, b.category, f.customer_id, f.revenue_myr
-    FROM gold.fact_sales f
-    JOIN gold.dim_date d USING (date_key)
-    JOIN gold.dim_book b USING (book_id)
-    WHERE b.category IN ({in_list})""")
-reviews = query(f"""
-    SELECT b.category, r.aspect, r.stars
-    FROM gold.fact_reviews r JOIN gold.dim_book b USING (book_id)
-    WHERE b.category IN ({in_list})""")
+# Check database connection
+st.subheader("Database Connection")
 
-st.title("KedaiBuku.my sales and customer voice")
-k1, k2, k3, k4 = st.columns(4)
-k1.metric("Revenue (RM)", f"{sales['revenue_myr'].sum():,.0f}")
-k2.metric("Orders", f"{len(sales):,}")
-k3.metric("Customers", f"{sales['customer_id'].nunique():,}")
-k4.metric("Average review", f"{reviews['stars'].mean():.2f} stars")
+try:
+    engine = get_database_connection()
 
-left, right = st.columns(2)
-left.subheader("Revenue by month (RM)")
-left.bar_chart(sales.groupby("month", as_index=False)["revenue_myr"].sum(), x="month", y="revenue_myr")
+    with engine.connect() as connection:
+        connection.execute(text("SELECT 1"))
 
-topics = (reviews.groupby("aspect")
-                 .agg(reviews=("stars", "size"), avg_stars=("stars", "mean"))
-                 .round(2).sort_values("reviews", ascending=False).reset_index())
-right.subheader("What customers talk about (AI-tagged topics)")
-right.bar_chart(topics, x="aspect", y="reviews")
-right.dataframe(topics, hide_index=True)
+    st.success("Successfully connected to PostgreSQL!")
 
-st.subheader("Ask the reviews (semantic search, English or Malay)")
-question = st.text_input("Search by meaning", placeholder="e.g. parcel arrived late, harga mahal")
-if question:
-    from semantic_search import search
-    st.dataframe(search(question, k=8, model=load_model()), hide_index=True)
+except Exception as error:
+    st.error("Could not connect to PostgreSQL.")
+    st.caption(str(error))
+
+st.divider()
+
+# Dashboard sections
+st.subheader("Customer Feedback Overview")
+
+col1, col2, col3 = st.columns(3)
+
+col1.metric("Products Analysed", "Pending")
+col2.metric("Negative Reviews", "Pending")
+col3.metric("Complaint Categories", "Pending")
+
+st.info(
+    "Dashboard data will appear here once the Gold-layer "
+    "tables have been created and populated."
+)
+
+st.subheader("Product Complaint Analysis")
+
+st.write("**Products with the most negative feedback**")
+st.empty()
+
+st.write("**Most frequently reported product concerns**")
+st.empty()
+
+st.write("**Complaint category distribution**")
+st.empty()
+
+st.caption(
+    "Data source: Gold-layer analytical tables | "
+    "Ulta Beauty Group 40 Data Engineering Project"
+)

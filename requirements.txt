@@ -16,3 +16,5 @@ streamlit
 sentence-transformers
 boto3
 confluent-kafka
+pgvector
+scikit-learn

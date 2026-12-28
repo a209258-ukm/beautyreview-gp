@@ -2,3 +2,22 @@
 *.parquet
 kedaibuku_dbt/target/
 kedaibuku_dbt/logs/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Environment variables
+.env
+
+# Raw datasets
+data/*.csv
+data/*.json
+
+# Generated files
+*.log
+*.tmp
+
+# Model cache
+.cache/

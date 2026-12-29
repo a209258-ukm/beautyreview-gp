@@ -1,0 +1,13 @@
+table,issue,rows_affected,action_in_silver
+reviews,"Photo/video rows, with no comment",261849,Removed
+reviews,Repeated copies of a written review,25545,"Removed, one kept"
+reviews,Rows whose product_link_id is not in products,8298,"Matched on page ID, rest quarantined"
+reviews,updated_date is 1970-01-01 (placeholder),261849,Column dropped
+reviews,Written reviews with HTML codes such as &amp;,768,Decoded
+reviews,Written reviews with broken characters such as Ã©,247,Repaired
+reviews,Rows with a nickname (personal data),312843,Column dropped
+reviews,Rows with a location (personal data),52180,Column dropped
+products,Same Ulta page listed more than once,105,"Removed, one kept"
+products,Brand is missing or is button text,729,Recovered from description
+products,Category missing,22,"Copied from duplicate, or Unknown"
+products,Star counts contradict average_rating,1118,Star columns dropped

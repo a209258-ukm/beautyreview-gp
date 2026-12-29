@@ -1,0 +1,22 @@
+{
+  "products": {
+    "bronze_rows": 1373,
+    "silver_rows": 1268,
+    "brands_repaired": 680,
+    "brands_unknown": 1
+  },
+  "reviews": {
+    "bronze_rows": 314029,
+    "removed_photo_video_rows": 261849,
+    "removed_duplicate_rows": 25545,
+    "removed_reposts": 242,
+    "comments_without_content": 19,
+    "quarantined": 566,
+    "silver_rows": 25827,
+    "silver_unique_reviews": 24691,
+    "silver_negative_rows": 4601
+  },
+  "product_barcodes": {
+    "silver_rows": 1629
+  }
+}

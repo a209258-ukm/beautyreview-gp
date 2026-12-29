@@ -1,0 +1,18 @@
+{
+  "people": {
+    "bronze_rows": 629,
+    "removed_exact_duplicates": 19,
+    "merged_second_accounts": 10,
+    "age_unknown_invalid_mykad": 12,
+    "silver_rows": 600
+  },
+  "interactions": {
+    "bronze_rows": 4000,
+    "removed_exact_duplicates": 0,
+    "moved_to_main_account": 0,
+    "state_names_fixed": 288,
+    "amounts_with_currency_text_fixed": 240,
+    "quarantined": 0,
+    "silver_rows": 4000
+  }
+}

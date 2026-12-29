@@ -1,0 +1,6 @@
+file,column,dimension,problem,rows_affected,action
+people.csv,all,Uniqueness,The same row appears twice,19,FIX: one copy kept
+people.csv,person_id,Uniqueness,"One person has two IDs (same name, email, phone and MyKad)",10,FIX: merged into the first ID
+people.csv,mykad,Validity,MyKad has the wrong number of digits,12,"KEEP: person kept, age group set to Unknown"
+interactions.csv,state,Consistency,"State written in a different way, such as SGR or KL",288,FIX: standard state name
+interactions.csv,amount_myr,Consistency,Amount contains RM or MYR,240,FIX: converted to a number

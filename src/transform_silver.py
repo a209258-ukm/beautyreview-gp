@@ -6,7 +6,7 @@ Output (data/lake/silver/):
     products.parquet            one row per Ulta product page
     reviews.parquet             one row per written review per product
     product_barcodes.parquet    product <-> barcode pairs, for matching Open Beauty Facts
-    quarantine_reviews.parquet  rejected reviews and the reason
+    quarantine_reviews.parquet  IDs of rejected reviews and the reason
     quality_report.json         row counts at every step
 
 Bad ROWS go to quarantine. A bad BATCH raises DataQualityError, which stops the
@@ -207,7 +207,8 @@ def clean_reviews(raw, products):
     reason[~r["rating"].between(1, 5).fillna(False)] += "invalid rating;"
     reason[r["review_date"].isna()] += "invalid date;"
     bad = reason != ""
-    quarantine = r[bad].assign(reason=reason[bad]).reset_index(drop=True)
+    quarantine = r.loc[bad, ["review_key", "review_id", "product_id"]]        # IDs only, no review text
+    quarantine = quarantine.assign(reason=reason[bad]).reset_index(drop=True)
     r = r[~bad].reset_index(drop=True)
     counts["quarantined"] = len(quarantine)
     counts["silver_rows"] = len(r)

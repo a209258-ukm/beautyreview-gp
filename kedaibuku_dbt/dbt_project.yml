@@ -4,6 +4,11 @@ profile: kedaibuku
 
 model-paths: ["models"]
 test-paths: ["tests"]
+seed-paths: ["seeds"]
+
+vars:
+  # Products with fewer reviews than this are not ranked: one bad review out of one would be 100%.
+  min_reviews_for_ranking: 10
 
 models:
   kedaibuku:

@@ -14,8 +14,11 @@ load_dotenv()
 def dbt(*args):
     cmd = [os.getenv("DBT_BIN", "dbt"), *args,
            "--project-dir", "kedaibuku_dbt", "--profiles-dir", "kedaibuku_dbt"]
-    result = subprocess.run(cmd)
-    if result.returncode != 0:
+    # Print line by line, so the test results also appear in the Airflow task log
+    process = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    for line in process.stdout:
+        print(line, end="")
+    if process.wait() != 0:
         raise RuntimeError(f"dbt {' '.join(args)} failed")
 
 

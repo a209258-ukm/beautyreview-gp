@@ -4,6 +4,8 @@ sources:
   - name: silver
     schema: silver
     tables:
-      - name: books
-      - name: customers
-      - name: orders
+      - name: products
+      - name: reviews
+      - name: people
+      - name: interactions
+      - name: review_complaints      # written by Part 2, created by sql/create_ai_tables.sql

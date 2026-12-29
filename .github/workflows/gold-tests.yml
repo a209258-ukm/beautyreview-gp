@@ -1,0 +1,32 @@
+name: Gold tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  dbt:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: ci
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PG_HOST: localhost
+      PG_USER: ci
+      PG_PASSWORD: ci
+      PG_DB: ci
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - run: pip install "pandas>=2.2,<3" pyarrow "sqlalchemy>=2" psycopg2-binary python-dotenv dbt-core==1.12.8 dbt-postgres==1.11.0
+      - name: Load the Silver files in the repository
+        run: python src/load_silver.py
+      - name: Build Gold and run every dbt test
+        run: python src/load_gold.py

@@ -5,3 +5,4 @@ beautifulsoup4
 lxml
 python-dotenv
 psycopg2-binary
+boto3

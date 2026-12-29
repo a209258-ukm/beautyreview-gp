@@ -1,0 +1,10 @@
+topic_code,topic_name,description
+shade_match,Shade and colour match,Colour differs from the picture or does not match the skin tone
+skin_reaction,Skin reaction,"Irritation, breakouts, itching or allergy"
+longevity,Wear time,"Fades, smudges, creases or transfers too soon"
+texture_application,Texture and application,"Patchy, cakey, dry, sticky or hard to blend"
+packaging,Packaging,"Broken, leaking or badly designed packaging"
+price_value,Price and value,Too expensive or too little product
+scent,Scent,Unpleasant or strong smell
+delivery_service,Delivery and service,"Late, wrong or damaged order, or poor service"
+other,Other,Complaint that fits no other topic

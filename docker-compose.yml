@@ -33,6 +33,28 @@ services:
     volumes:
       - minio_data:/data
 
+  airflow:
+    build: .
+    container_name: beautyreview-airflow
+    command: standalone
+    user: "${AIRFLOW_UID:-1000}:0"
+    env_file: .env
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/project/dags
+      PROJECT_DIR: /opt/airflow/project
+      # Inside Docker the other services are reached by name, not through localhost
+      PG_HOST: postgres
+      PG_PORT: "5432"
+      S3_ENDPOINT: http://minio:9000
+    ports:
+      - "8080:8080"
+    volumes:
+      - .:/opt/airflow/project
+    depends_on:
+      - postgres
+      - minio
+
 volumes:
   pgdata:
   minio_data:

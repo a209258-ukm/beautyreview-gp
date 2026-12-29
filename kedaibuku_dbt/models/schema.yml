@@ -1,74 +1,127 @@
 version: 2
 
+seeds:
+  - name: complaint_topics
+    description: The agreed complaint topics. Part 2 may only use these topic_code values.
+    columns:
+      - name: topic_code
+        data_tests: [unique, not_null]
+
 models:
   - name: dim_date
-    description: Calendar for 2026, one row per day.
+    description: Calendar, one row per day.
     columns:
       - name: date_key
         data_tests: [unique, not_null]
 
-  - name: dim_book
-    description: Book catalogue with prices converted to MYR.
+  - name: dim_product
+    description: Ulta products, one row per product page.
     columns:
-      - name: book_id
+      - name: product_id
         data_tests: [unique, not_null]
+      - name: product_name
+        data_tests: [not_null]
+
+  - name: dim_complaint_topic
+    description: Complaint topics, one row per topic.
+    columns:
+      - name: topic_code
+        data_tests: [unique, not_null]
+
+  - name: dim_person
+    description: Customers from the people pack, without direct identifiers (PDPA data minimisation).
+    columns:
+      - name: person_key
+        data_tests: [unique, not_null]
+
+  - name: fact_review
+    description: One row per written review and product.
+    config:
+      contract:
+        enforced: true            # the build fails if columns or types drift from this list
+    columns:
+      - name: review_key
+        data_type: text
+        constraints:
+          - type: primary_key     # dbt creates a real primary key in PostgreSQL
+        data_tests: [unique, not_null]
+      - name: review_id
+        data_type: text
+        data_tests: [not_null]
+      - name: product_id
+        data_type: text
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: product_id
+      - name: date_key
+        data_type: integer
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
       - name: rating
+        data_type: integer
         data_tests:
           - accepted_values:
               arguments:
                 values: [1, 2, 3, 4, 5]
               config:
                 quote: false
-
-  - name: dim_customer
-    description: Customers without direct identifiers (PDPA data minimisation).
-    columns:
-      - name: customer_id
-        data_tests: [unique, not_null]
-      - name: state
-        description: Must be one of the 13 cleaned state names from Lab 5.
-        data_tests:
-          - accepted_values:
-              arguments:
-                values: ["Johor", "Kedah", "Kelantan", "Melaka", "Negeri Sembilan", "Pahang",
-                         "Pulau Pinang", "Perak", "Selangor", "Terengganu", "Sabah", "Sarawak",
-                         "WP Kuala Lumpur"]
-
-  - name: fact_sales
-    description: One row per order line. Revenue in MYR.
-    config:
-      contract:
-        enforced: true            # the build fails if columns or types drift from this list
-    columns:
-      - name: order_id
-        data_type: text
-        constraints:
-          - type: primary_key     # dbt creates a real primary key in PostgreSQL
-        data_tests: [unique, not_null]
-      - name: date_key
+      - name: is_negative
+        data_type: boolean
+        data_tests: [not_null]
+      - name: is_verified_buyer
+        data_type: boolean
+      - name: helpful_votes
         data_type: integer
+
+  - name: fact_review_complaint
+    description: One row per negative review and complaint topic.
+    columns:
+      - name: review_complaint_key
+        data_tests: [unique, not_null]
+      - name: topic_code
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_complaint_topic')
+                field: topic_code
+
+  - name: fact_interaction
+    description: One row per interaction in the people pack.
+    columns:
+      - name: interaction_id
+        data_tests: [unique, not_null]
+      - name: person_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_person')
+                field: person_key
+      - name: date_key
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_date')
                 field: date_key
-      - name: customer_id
-        data_type: text
-        data_tests:
-          - relationships:
-              arguments:
-                to: ref('dim_customer')
-                field: customer_id
-      - name: book_id
-        data_type: text
-        data_tests:
-          - relationships:
-              arguments:
-                to: ref('dim_book')
-                field: book_id
-      - name: quantity
-        data_type: bigint
-      - name: unit_price_myr
-        data_type: double precision
-      - name: revenue_myr
-        data_type: numeric
+
+  - name: mart_product_negative_reviews
+    description: Dashboard table. Negative reviews per product.
+    columns:
+      - name: product_id
+        data_tests: [unique, not_null]
+
+  - name: mart_product_complaints
+    description: Dashboard table. Complaint topics per product.
+
+  - name: mart_complaint_topics
+    description: Dashboard table. Complaint topics overall.
+    columns:
+      - name: topic_code
+        data_tests: [unique, not_null]

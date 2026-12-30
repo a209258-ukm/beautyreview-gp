@@ -8,3 +8,10 @@ CREATE TABLE IF NOT EXISTS silver.review_complaints (
     confidence   numeric(5,4) CHECK (confidence BETWEEN 0 AND 1),
     PRIMARY KEY (review_key, topic_code)
 );
+
+CREATE TABLE IF NOT EXISTS silver.review_embeddings (
+    review_key TEXT PRIMARY KEY,
+    embedding VECTOR(384) NOT NULL,
+    model_name TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);

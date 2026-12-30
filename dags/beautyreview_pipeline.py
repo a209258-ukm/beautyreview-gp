@@ -29,10 +29,14 @@ def run_script(path, python=sys.executable):
     result.check_returncode()
 
 
+
 def run_ai_script(path):
-    """An empty script would 'succeed' without doing anything, so show it as skipped instead."""
-    if os.path.getsize(f"{PROJECT}/{path}") == 0:
-        raise AirflowSkipException(f"{path} is still empty (Part 2)")
+    """Run AI scripts from the project folder using the AI environment."""
+    script_path = os.path.join(PROJECT, path)
+
+    if not os.path.isfile(script_path) or os.path.getsize(script_path) == 0:
+        raise AirflowSkipException(f"{path} is missing or empty (Part 2)")
+
     run_script(path, AI_PYTHON)
 
 

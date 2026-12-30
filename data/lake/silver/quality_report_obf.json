@@ -1,8 +1,8 @@
 {
-  "bronze_files": 3,
-  "bronze_records": 300,
-  "quarantined": 10,
-  "removed_older_or_repeated": 0,
+  "bronze_files": 18,
+  "bronze_records": 1800,
+  "quarantined": 60,
+  "removed_older_or_repeated": 1450,
   "silver_rows": 290,
   "with_ingredients": 188,
   "matched_to_ulta_by_barcode": 4
